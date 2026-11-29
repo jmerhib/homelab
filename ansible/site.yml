@@ -1,0 +1,56 @@
+---
+- name: Configure bee01 for git repo
+  hosts: bee
+  become: true
+  vars:
+    packages:
+      - jq
+      - pipx
+      - ansible-lint
+      - yamllint
+      - openssh-server
+      - ufw
+      - git
+      - curl
+      - shellcheck
+      - sqlite3
+    journal_max_use: "500M"
+
+  tasks:
+    - name: Check all required packages are installed
+      ansible.builtin.apt:
+        name: "{{ packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Directory structure created for backups
+      ansible.builtin.file:
+        path: /srv/backups
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Directory structure for journald drop in template file
+      ansible.builtin.file:
+        path: /etc/systemd/journald.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Cap journald size
+      ansible.builtin.template:
+        src: ./templates/journald-size.conf.j2
+        dest: /etc/systemd/journald.conf.d
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart journald
+
+  handlers:
+    - name: Restart journald
+      ansible.builtin.service:
+        name: systemd-journald
+        state: restarted
