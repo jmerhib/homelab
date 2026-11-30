@@ -1,0 +1,5 @@
+{
+    "ansible.python.interpreterPath": "/usr/bin/python3",
+    "python.defaultInterpreterPath": "/usr/bin/python3",
+    "yaml.schemaStore.enable": true
+}
