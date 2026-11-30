@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Justin's Homelab</title>
+<meta name="description" content="A home server run like production: Docker Compose, Prometheus alerting to Discord, CI with secret and CVE scans, Ansible, and encrypted restic backups. All of it is in Git.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <p>Justin's homelab</p>
+    <ul>
+      <li><a href="https://github.com/jmerhib/homelab">Source on GitHub</a></li>
+      <li><a href="https://github.com/jmerhib/homelab/actions/workflows/ci.yml">CI runs</a></li>
+    </ul>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="top-title">
+      <div>
+        <h1 id="top-title">A server at home, run like production.</h1>
+        <p class="lede">One mini PC called bee01. Everything on it is defined in Git, checked by CI, watched by Prometheus and backed up. When something breaks, it messages me.</p>
+      </div>
+      <figure class="alert">
+        <div class="alert-card">
+          <h2>InstanceDown</h2>
+          <p>node_exporter on bee01 is down</p>
+          <dl>
+            <dt>severity</dt><dd>critical</dd>
+            <dt>fires when</dt><dd>up == 0 for 5m</dd>
+            <dt>sent to</dt><dd>Discord, by Alertmanager</dd>
+          </dl>
+        </div>
+        <figcaption>The message I get when a monitored service stops answering. The rule is in <code>monitoring/alerts.yml</code>. I tested it by stopping a target on purpose.</figcaption>
+      </figure>
+    </section>
+
+    <section class="row" aria-labelledby="t-code">
+      <div>
+        <h2 id="t-code">The whole stack is one file</h2>
+        <p class="state ok">Running</p>
+        <p>Plex, a local LLM with Ollama, Open WebUI, Prometheus, Grafana and Alertmanager are defined in a single Compose file.</p>
+        <p>Every image is pinned to a version and a digest, so a rebuild pulls exactly what I ran before.</p>
+      </div>
+      <figure class="src ok">
+        <figcaption><a href="https://github.com/jmerhib/homelab/blob/main/compose.yml">compose.yml</a></figcaption>
+        <pre tabindex="0"><code>  prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    restart: unless-stopped</code></pre>
+      </figure>
+    </section>
+
+    <section class="row" aria-labelledby="t-mon">
+      <div>
+        <h2 id="t-mon">Monitoring that pages me</h2>
+        <p class="state ok">Running</p>
+        <p>Prometheus scrapes the host. Grafana's data source and dashboards are provisioned from files, so nothing is clicked together by hand.</p>
+        <p>Alertmanager sends alerts to Discord. The webhook is a Docker secret, not a value in Git.</p>
+      </div>
+      <figure class="src ok">
+        <figcaption><a href="https://github.com/jmerhib/homelab/blob/main/monitoring/alerts.yml">monitoring/alerts.yml</a></figcaption>
+        <pre tabindex="0"><code>- alert: RootFSAlmostFull
+  expr: 100 - (node_filesystem_avail_bytes{mountpoint="/"}
+        / node_filesystem_size_bytes{mountpoint="/"} * 100) > 85
+  for: 5m
+  labels:
+    severity: warning
+  annotations:
+    summary: "Root disk is {{ $value | printf \"%.0f\" }}% full on {{ $labels.instance }}"</code></pre>
+      </figure>
+    </section>
+
+    <section class="row" aria-labelledby="t-ci">
+      <div>
+        <h2 id="t-ci">Checked on every push</h2>
+        <p class="state ok">Running</p>
+        <p>GitHub Actions runs yamllint, ansible-lint, a Compose config check and a gitleaks secret scan. Trivy scans every image weekly for critical CVEs.</p>
+        <p>Trivy only reports for now. The images I run carry CVEs I can't fix upstream, and the comment in the file says when to make it fail the build.</p>
+      </div>
+      <figure class="src ok">
+        <figcaption><a href="https://github.com/jmerhib/homelab/blob/main/.github/workflows/ci.yml">.github/workflows/ci.yml</a></figcaption>
+        <pre tabindex="0"><code>on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 12 * * 1"   # weekly: new CVEs land without any commit
+
+jobs:
+  lint:    # yamllint, ansible-lint, docker compose config
+  secrets: # gitleaks over the full history
+  images:  # lists every image in compose.yml
+  trivy:   # one scan per image, results in the Security tab
+    strategy:
+      matrix:
+        image: ${{ fromJSON(needs.images.outputs.list) }}</code></pre>
+      </figure>
+    </section>
+
+    <section class="row" aria-labelledby="t-ans">
+      <div>
+        <h2 id="t-ans">The host is configured by Ansible</h2>
+        <p class="state ok">Running</p>
+        <p>Packages, backup folders and a cap on journald's disk use are described in a playbook. Running it twice changes nothing the second time, so I know it's idempotent.</p>
+      </div>
+      <figure class="src ok">
+        <figcaption><a href="https://github.com/jmerhib/homelab/blob/main/ansible/site.yml">ansible/site.yml</a></figcaption>
+        <pre tabindex="0"><code>- name: Cap journald size
+  ansible.builtin.template:
+    src: ./templates/journald-size.conf.j2
+    dest: /etc/systemd/journald.conf.d/journald-size.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart journald</code></pre>
+      </figure>
+    </section>
+
+    <section class="row" aria-labelledby="t-bak">
+      <div>
+        <h2 id="t-bak">Backups, and the restore test</h2>
+        <p class="state wip">Testing the restore</p>
+        <p>Encrypted restic snapshots keep 7 daily, 4 weekly and 6 monthly copies, then run a repository check.</p>
+        <p>Plex and Open WebUI keep SQLite databases, so the script stops them first and a trap restarts them even if the backup fails. A backup only counts once I've restored from it, and that's the step I'm on.</p>
+      </div>
+      <figure class="src wip">
+        <figcaption><a href="https://github.com/jmerhib/homelab/blob/main/scripts/backup.sh">scripts/backup.sh</a></figcaption>
+        <pre tabindex="0"><code>if [ -n "$STOP" ]; then
+  trap 'docker compose -f "$STACK/compose.yml" start $STOP' EXIT
+  docker compose -f "$STACK/compose.yml" stop $STOP
+fi
+
+restic backup /data/plex-config /data/open-webui /data/grafana-data \
+  /data/stack/.env /data/stack/secrets
+
+restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+restic check</code></pre>
+      </figure>
+    </section>
+
+    <section class="next" aria-labelledby="t-next">
+      <h2 id="t-next">Next on the list</h2>
+      <ul>
+        <li>Put this page on the internet through a Cloudflare Tunnel. The connector on bee01 dials out, so the router needs no open ports.</li>
+        <li>Proxmox Backup Server for virtual machine backups.</li>
+        <li>k3s with GitOps, so the cluster follows what's in Git.</li>
+        <li>A reverse proxy with TLS for the services on my home network.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>bee01 is a headless mini PC with a Radeon 780M. It also runs Plex with hardware transcoding and a local LLM that I use every day.</p>
+    <p>Built and run by Justin. Everything on this page is in the <a href="https://github.com/jmerhib/homelab">homelab repository</a>.</p>
+  </footer>
+
+</div>
+</body>
+</html>

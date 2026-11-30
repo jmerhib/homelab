@@ -37,9 +37,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: l
+        shell: bash   # adds pipefail, so a failing compose call can't pass through jq as an empty list
         run: |
           cp .env.example .env
-          echo "list=$(docker compose config --images | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+          list=$(docker compose --profile backup config --images | jq -R . | jq -sc .)
+          echo "list=$list" >> "$GITHUB_OUTPUT"
 
   trivy:
     needs: images
