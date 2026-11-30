@@ -106,9 +106,29 @@ services:
       - discord_webhook
     restart: unless-stopped
 
+  restic:
+    image: restic/restic@sha256:c907f4b76cf63e41517573a37b0319ff78b83db524aac3401a1cf54521d8f2a4
+    profiles: ["backup"]
+    hostname: bee01
+    environment:
+      - RESTIC_REPOSITORY=/repo
+      - RESTIC_PASSWORD_FILE=/run/secrets/restic_password
+    volumes:
+      - /srv/backups/restic:/repo
+      - plex-config:/data/plex-config:ro
+      - open-webui:/data/open-webui:ro
+      - grafana-data:/data/grafana-data:ro
+      - ./.env:/data/stack/.env:ro
+      - ./secrets:/data/stack/secrets:ro
+    secrets:
+      - restic_password
+
 secrets:
   discord_webhook:
     file: ./secrets/discord_webhook
+  restic_password:
+    file: ./secrets/restic_password
+
 volumes:
   plex-config:
   ollama:

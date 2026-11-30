@@ -39,7 +39,7 @@ jobs:
       - id: l
         run: |
           cp .env.example .env
-          echo "list=$(docker compose config --images | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+          echo "list=$(docker compose config --images --profile backup | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
 
   trivy:
     needs: images
