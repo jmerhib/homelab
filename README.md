@@ -14,11 +14,14 @@ Self-hosted media and local-AI stack on a single headless mini PC (Ubuntu, Radeo
  /srv/media (own NVMe)         volumes on /var/lib/docker (own partition)
 ```
 
-| Service | Purpose | Notes |
+| Service | Purpose |
 |---|---|---|
-| Plex | Media server | `/dev/dri` passthrough for HW transcoding; in-RAM transcode dir |
-| Ollama (ROCm) | Local LLM API | iGPU needs `HSA_OVERRIDE_GFX_VERSION=11.0.2` + `OLLAMA_IGPU_ENABLE=1`; q8 KV cache fits a 14B model at 32k context in ~13 GB |
-| Open WebUI | Chat front end | Talks to Ollama over the compose network |
+| Plex | Media server |
+| Ollama (ROCm) | Local LLM API |
+| Open WebUI | LLM Front end |
+| Prometheus | Monitoring Back end |
+| Grafana | Monitoring Front end |
+| Alert Manager | Monitoring Alerting |
 
 ## Run
 
@@ -29,7 +32,7 @@ docker compose up -d
 
 ## CI
 
-GitHub Actions on every push/PR: `yamllint`, `docker compose config` validation, a `gitleaks` secret scan, and a `trivy` scan of every image in the compose file (report-only, also run weekly). Secrets stay in the untracked `.env`.
+GitHub Actions on every push/PR: `yamllint`, `ansible-lint`, `docker compose config` validation, a `gitleaks` secret scan, and a `trivy` scan of every image in the compose file (report-only, also run weekly). Secrets stay in the untracked `.env`.
 
 ## Roadmap
 
