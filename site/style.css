@@ -51,10 +51,10 @@ a:focus-visible, pre:focus-visible { outline: 3px solid var(--link); outline-off
 
 .page { max-width: 1100px; margin: 0 auto; padding: 24px 24px 72px; }
 
-.top { padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
-.banner { display: block; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.banner { display: block; width: 300px; max-width: 100%; }
 .banner img { display: block; width: 100%; height: auto; }
-.top ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 20px; margin: 14px 0 0; padding: 0; list-style: none; }
+.top ul { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
 
 /* hero */
 .hero { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 48px; align-items: end; padding: 72px 0 80px; }
