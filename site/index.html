@@ -14,17 +14,7 @@
 <div class="page">
 
   <header class="top">
-    <a class="brand" href="/">
-      <svg class="brand-mark" viewBox="0 0 128 128" width="34" height="34" aria-hidden="true" focusable="false">
-        <rect class="tile" x="8" y="14" width="112" height="100" rx="16" stroke-width="6"/>
-        <circle class="dot-alert" cx="25" cy="30" r="4.5"/>
-        <circle class="dot-wip" cx="38" cy="30" r="4.5"/>
-        <circle class="dot-ok" cx="51" cy="30" r="4.5"/>
-        <path class="roof" d="M28 82 L64 50 L100 82" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect class="cursor" x="50" y="90" width="28" height="9" rx="2"/>
-      </svg>
-      <span class="brand-name">justinshomelab<span>.dev</span></span>
-    </a>
+    <a class="banner" href="/"><img src="banner.webp" width="2000" height="427" alt="justinshomelab.dev"></a>
     <ul>
       <li><a href="https://github.com/jmerhib/homelab">Source on GitHub</a></li>
       <li><a href="https://github.com/jmerhib/homelab/actions/workflows/ci.yml">CI runs</a></li>
@@ -48,6 +38,33 @@
           </dl>
         </div>
         <figcaption>The message I get when a monitored service stops answering. The rule is in <code>monitoring/alerts.yml</code>. I tested it by stopping a target on purpose.</figcaption>
+      </figure>
+    </section>
+
+    <section class="row" aria-labelledby="t-graphs">
+      <div>
+        <h2 id="t-graphs">Live graphs from the server</h2>
+        <p class="state ok">Running</p>
+        <p>These panels come from the Grafana on bee01 and update as you watch: CPU, memory, disk and network.</p>
+        <p>The dashboard is read-only and public. The rest of Grafana is behind a login.</p>
+      </div>
+      <figure class="live">
+        <iframe src="https://grafana.justinshomelab.dev/public-dashboards/45630ddd41bc4887b50b544953b970bf?kiosk" title="Live Grafana dashboard for the server: CPU, memory, disk and network" loading="lazy" referrerpolicy="no-referrer"></iframe>
+        <figcaption><a href="https://grafana.justinshomelab.dev/public-dashboards/45630ddd41bc4887b50b544953b970bf">Open the full dashboard</a></figcaption>
+      </figure>
+    </section>
+
+    <section class="row" aria-labelledby="t-chat">
+      <div>
+        <h2 id="t-chat">Chat with a model on the server</h2>
+        <p class="state ok">Running</p>
+        <p>Open WebUI in front of Ollama, running <code>llama3.2:3b</code> on the Radeon 780M inside the mini PC. No cloud API is involved.</p>
+        <p>Replies are slow because it's an integrated GPU. The demo account is shared, so anyone can read what's typed into it. Keep it to nothing private.</p>
+      </div>
+      <figure class="src ok">
+        <figcaption><a href="https://chat.justinshomelab.dev">chat.justinshomelab.dev</a></figcaption>
+        <pre tabindex="0"><code>email     demo_email@fake.com
+password  demo_password</code></pre>
       </figure>
     </section>
 

@@ -5,27 +5,27 @@ services:
   plex:
     image: lscr.io/linuxserver/plex:1.43.5.11079-b3b13e506-ls334@sha256:31e4c2de666cd130bc389133b6c63af08912559d992370e52822f8f229185aef
     container_name: plex
-    network_mode: host                  # simplest for LAN discovery; UI at http://bee01:32400/web
+    network_mode: host
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=America/New_York
       - VERSION=docker
-      - PLEX_CLAIM=${PLEX_CLAIM}        # from https://plex.tv/claim — only needed on first start
+      - PLEX_CLAIM=${PLEX_CLAIM}
     devices:
-      - /dev/dri:/dev/dri               # Radeon 780M for hardware transcoding (needs Plex Pass)
+      - /dev/dri:/dev/dri
     volumes:
       - plex-config:/config
       - /srv/media:/media
     tmpfs:
-      - /transcode:size=4g              # in-RAM transcode scratch; set Plex > Settings > Transcoder dir to /transcode
+      - /transcode:size=4g
     restart: unless-stopped
 
   ollama:
     image: ollama/ollama:0.40.18-rocm@sha256:ab28cc8337abd53e03d21a3d160f3fff2e798ff13d0eb6125284622f9074e5ac
     container_name: ollama
     ports:
-      - "11434:11434"                   # API for anything else on the LAN
+      - "11434:11434"
     devices:
       - /dev/kfd:/dev/kfd
       - /dev/dri:/dev/dri
@@ -33,23 +33,25 @@ services:
       - "${VIDEO_GID}"
       - "${RENDER_GID}"
     environment:
-      - HSA_OVERRIDE_GFX_VERSION=11.0.2  # 780M (gfx1103) isn't on ROCm's official list; try 11.0.0 if this fails
-      - OLLAMA_IGPU_ENABLE=1             # Ollama skips integrated GPUs by default; the 780M is the only GPU here
+      - HSA_OVERRIDE_GFX_VERSION=11.0.2
+      - OLLAMA_IGPU_ENABLE=1
       - OLLAMA_KEEP_ALIVE=30m
-      - OLLAMA_CONTEXT_LENGTH=32768      # Claude Code's prompt alone is ~20k tokens; the 4096 default truncates it
-      - OLLAMA_FLASH_ATTENTION=1         # needed for the quantized KV cache below
-      - OLLAMA_KV_CACHE_TYPE=q8_0        # halves KV-cache memory so qwen3:14b + 32k context fits in the 780M's ~13 GB
+      - OLLAMA_CONTEXT_LENGTH=32768
+      - OLLAMA_FLASH_ATTENTION=1
+      - OLLAMA_KV_CACHE_TYPE=q8_0
     volumes:
-      - ollama:/root/.ollama            # models live on the 830G docker disk
+      - ollama:/root/.ollama
     restart: unless-stopped
 
   open-webui:
-    image: ghcr.io/open-webui/open-webui:main@sha256:ff7f7cbb4545aacec2c22d085b2bc406b299c119bd98747421124a1a6c03795f   # no release tag matches this build; digest pins it
+    image: ghcr.io/open-webui/open-webui:main@sha256:ff7f7cbb4545aacec2c22d085b2bc406b299c119bd98747421124a1a6c03795f
     container_name: open-webui
     ports:
-      - "3000:8080"                     # chat UI at http://bee01:3000
+      - "3000:8080"
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
+      - ENABLE_SIGNUP=false
+      - DEFAULT_USER_ROLE=pending
     volumes:
       - open-webui:/app/backend/data
     depends_on:
@@ -87,6 +89,8 @@ services:
       - "3001:3000"
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+      - GF_SERVER_ROOT_URL=https://grafana.justinshomelab.dev
+      - GF_SECURITY_ALLOW_EMBEDDING=true
     volumes:
       - grafana-data:/var/lib/grafana
       - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
@@ -107,7 +111,8 @@ services:
     restart: unless-stopped
 
   restic:
-    image: restic/restic@sha256:c907f4b76cf63e41517573a37b0319ff78b83db524aac3401a1cf54521d8f2a4
+    image: restic/restic:v0.20.0@sha256:c907f4b76cf63e41517573a37b0319ff78b83db524aac3401a1cf54521d8f2a4
+    container_name: restic
     profiles: ["backup"]
     hostname: bee01
     environment:
@@ -123,11 +128,30 @@ services:
     secrets:
       - restic_password
 
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
+    container_name: cloudflared
+    user: "${PUID}:${PGID}"
+    command: tunnel --no-autoupdate run --token-file /run/secrets/cloudflared_token
+    secrets:
+      - cloudflared_token
+    restart: unless-stopped
+
+  nginx:
+    image: docker.io/library/nginx:1.30.8-alpine@sha256:5a772e2c6ecca812a72d1b2a8dbc59ba6f37213983959aa84bcc0fcdfa42fcf6
+    container_name: nginx
+    volumes:
+      - ./site/:/usr/share/nginx/html/:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+
 secrets:
   discord_webhook:
     file: ./secrets/discord_webhook
   restic_password:
     file: ./secrets/restic_password
+  cloudflared_token:
+    file: ./secrets/cloudflared_token
 
 volumes:
   plex-config:
