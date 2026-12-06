@@ -16,6 +16,9 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: nginx
+  info:
+    - name: 'ArgoCD for my homelab'
+      value: 'https://example.com'
   syncPolicy:
     automated:
       prune: true
