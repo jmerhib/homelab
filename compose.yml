@@ -111,7 +111,7 @@ services:
     restart: unless-stopped
 
   restic:
-    image: restic/restic:v0.20.0@sha256:c907f4b76cf63e41517573a37b0319ff78b83db524aac3401a1cf54521d8f2a4
+    image: restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
     container_name: restic
     profiles: ["backup"]
     hostname: bee01
