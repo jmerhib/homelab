@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Justin's Homelab</title>
-<meta name="description" content="A home server run like production: Docker Compose, Prometheus alerting to Discord, CI with secret and CVE scans, Ansible, and encrypted restic backups. All of it is in Git.">
+<meta name="description" content="My home server, bee01: Docker Compose, Prometheus alerts to Discord, CI with secret and CVE scans, Ansible and encrypted restic backups. It's all in Git.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -24,8 +24,8 @@
   <main>
     <section class="hero" aria-labelledby="top-title">
       <div>
-        <h1 id="top-title">A server at home, run like production.</h1>
-        <p class="lede">One mini PC called bee01. Everything on it is defined in Git, checked by CI, watched by Prometheus and backed up. When something breaks, it messages me.</p>
+        <h1 id="top-title">The server I run at home</h1>
+        <p class="lede">bee01 is a mini PC. Its setup is in Git, CI checks every change, Prometheus watches it and restic backs it up. When something breaks, Alertmanager sends me a Discord message.</p>
       </div>
       <figure class="alert">
         <div class="alert-card">
@@ -43,10 +43,9 @@
 
     <section class="row" aria-labelledby="t-graphs">
       <div>
-        <h2 id="t-graphs">Live graphs from the server</h2>
-        <p class="state ok">Running</p>
-        <p>These panels come from the Grafana on bee01 and update as you watch: CPU, memory, disk and network.</p>
-        <p>The dashboard is read-only and public. The rest of Grafana is behind a login.</p>
+        <h2 id="t-graphs">Live graphs</h2>
+        <p>These come from the Grafana on bee01: CPU, memory, disk and network.</p>
+        <p>This dashboard is public and read-only. The rest of Grafana needs a login.</p>
       </div>
       <figure class="live">
         <iframe src="https://grafana.justinshomelab.dev/public-dashboards/45630ddd41bc4887b50b544953b970bf?kiosk" title="Live Grafana dashboard for the server: CPU, memory, disk and network" loading="lazy" referrerpolicy="no-referrer"></iframe>
@@ -56,10 +55,9 @@
 
     <section class="row" aria-labelledby="t-chat">
       <div>
-        <h2 id="t-chat">Chat with a model on the server</h2>
-        <p class="state ok">Running</p>
-        <p>Open WebUI in front of Ollama, running <code>llama3.2:3b</code> on the Radeon 780M inside the mini PC. No cloud API is involved.</p>
-        <p>Replies are slow because it's an integrated GPU. The demo account is shared, so anyone can read what's typed into it. Keep it to nothing private.</p>
+        <h2 id="t-chat">Chat with a model running here</h2>
+        <p>Open WebUI talks to Ollama, which runs <code>llama3.2:3b</code> on the Radeon 780M in the mini PC. There's no cloud API.</p>
+        <p>It's slow because the GPU is integrated. The demo account is shared, so anyone can read what you type. Don't put anything private in it.</p>
       </div>
       <figure class="src ok">
         <figcaption><a href="https://chat.justinshomelab.dev">chat.justinshomelab.dev</a></figcaption>
@@ -70,10 +68,9 @@ password  demo_password</code></pre>
 
     <section class="row" aria-labelledby="t-code">
       <div>
-        <h2 id="t-code">The whole stack is one file</h2>
-        <p class="state ok">Running</p>
-        <p>Plex, a local LLM with Ollama, Open WebUI, Prometheus, Grafana and Alertmanager are defined in a single Compose file.</p>
-        <p>Every image is pinned to a version and a digest, so a rebuild pulls exactly what I ran before.</p>
+        <h2 id="t-code">Everything is in one Compose file</h2>
+        <p>Plex, Ollama, Open WebUI, Prometheus, Grafana and Alertmanager are all in one Compose file.</p>
+        <p>I pin every image to a version and digest, so a rebuild gets exactly what I ran before.</p>
       </div>
       <figure class="src ok">
         <figcaption><a href="https://github.com/jmerhib/homelab/blob/main/compose.yml">compose.yml</a></figcaption>
@@ -90,10 +87,9 @@ password  demo_password</code></pre>
 
     <section class="row" aria-labelledby="t-mon">
       <div>
-        <h2 id="t-mon">Monitoring that pages me</h2>
-        <p class="state ok">Running</p>
-        <p>Prometheus scrapes the host. Grafana's data source and dashboards are provisioned from files, so nothing is clicked together by hand.</p>
-        <p>Alertmanager sends alerts to Discord. The webhook is a Docker secret, not a value in Git.</p>
+        <h2 id="t-mon">Alerts in Discord</h2>
+        <p>Prometheus scrapes the host. Grafana's data source and dashboards come from files in the repo, not from clicking around in the UI.</p>
+        <p>Alertmanager posts to Discord. The webhook URL is a Docker secret, so it isn't in Git.</p>
       </div>
       <figure class="src ok">
         <figcaption><a href="https://github.com/jmerhib/homelab/blob/main/monitoring/alerts.yml">monitoring/alerts.yml</a></figcaption>
@@ -110,10 +106,9 @@ password  demo_password</code></pre>
 
     <section class="row" aria-labelledby="t-ci">
       <div>
-        <h2 id="t-ci">Checked on every push</h2>
-        <p class="state ok">Running</p>
-        <p>GitHub Actions runs yamllint, ansible-lint, a Compose config check and a gitleaks secret scan. Trivy scans every image weekly for critical CVEs.</p>
-        <p>Trivy only reports for now. The images I run carry CVEs I can't fix upstream, and the comment in the file says when to make it fail the build.</p>
+        <h2 id="t-ci">CI on every push</h2>
+        <p>GitHub Actions runs yamllint, ansible-lint, a Compose config check and a gitleaks scan. Trivy scans every image for critical CVEs, and runs again every week.</p>
+        <p>Trivy only reports for now, because some images I run have CVEs I can't fix myself. A comment in the workflow says when to make it fail the build.</p>
       </div>
       <figure class="src ok">
         <figcaption><a href="https://github.com/jmerhib/homelab/blob/main/.github/workflows/ci.yml">.github/workflows/ci.yml</a></figcaption>
@@ -136,9 +131,8 @@ jobs:
 
     <section class="row" aria-labelledby="t-ans">
       <div>
-        <h2 id="t-ans">The host is configured by Ansible</h2>
-        <p class="state ok">Running</p>
-        <p>Packages, backup folders and a cap on journald's disk use are described in a playbook. Running it twice changes nothing the second time, so I know it's idempotent.</p>
+        <h2 id="t-ans">Ansible sets up the host</h2>
+        <p>Packages, backup folders and a limit on journald's disk use are in a playbook. Run it a second time and it changes nothing.</p>
       </div>
       <figure class="src ok">
         <figcaption><a href="https://github.com/jmerhib/homelab/blob/main/ansible/site.yml">ansible/site.yml</a></figcaption>
@@ -155,10 +149,10 @@ jobs:
 
     <section class="row" aria-labelledby="t-bak">
       <div>
-        <h2 id="t-bak">Backups, and the restore test</h2>
+        <h2 id="t-bak">Backups</h2>
         <p class="state wip">Testing the restore</p>
-        <p>Encrypted restic snapshots keep 7 daily, 4 weekly and 6 monthly copies, then run a repository check.</p>
-        <p>Plex and Open WebUI keep SQLite databases, so the script stops them first and a trap restarts them even if the backup fails. A backup only counts once I've restored from it, and that's the step I'm on.</p>
+        <p>restic makes encrypted snapshots and keeps 7 daily, 4 weekly and 6 monthly, then checks the repository.</p>
+        <p>Plex and Open WebUI use SQLite, so the script stops them first and restarts them afterward, even if the backup fails. A backup doesn't count until I've restored from it, and I'm still working on that.</p>
       </div>
       <figure class="src wip">
         <figcaption><a href="https://github.com/jmerhib/homelab/blob/main/scripts/backup.sh">scripts/backup.sh</a></figcaption>
@@ -176,19 +170,18 @@ restic check</code></pre>
     </section>
 
     <section class="next" aria-labelledby="t-next">
-      <h2 id="t-next">Next on the list</h2>
+      <h2 id="t-next">What's next</h2>
       <ul>
-        <li>Put this page on the internet through a Cloudflare Tunnel. The connector on bee01 dials out, so the router needs no open ports.</li>
-        <li>Proxmox Backup Server for virtual machine backups.</li>
-        <li>k3s with GitOps, so the cluster follows what's in Git.</li>
-        <li>A reverse proxy with TLS for the services on my home network.</li>
+        <li>Proxmox Backup Server for VM backups.</li>
+        <li>The k3s cluster already deploys a test nginx from Git through Argo CD. I want to move real apps onto it.</li>
+        <li>A reverse proxy with TLS for services on my home network.</li>
       </ul>
     </section>
   </main>
 
   <footer>
-    <p>bee01 is a headless mini PC with a Radeon 780M. It also runs Plex with hardware transcoding and a local LLM that I use every day.</p>
-    <p>Built and run by Justin. Everything on this page is in the <a href="https://github.com/jmerhib/homelab">homelab repository</a>.</p>
+    <p>bee01 is a headless mini PC with a Radeon 780M. It also runs Plex with hardware transcoding and a local LLM I use every day.</p>
+    <p>I'm Justin. All of this is in the <a href="https://github.com/jmerhib/homelab">homelab repo</a>.</p>
   </footer>
 
 </div>
