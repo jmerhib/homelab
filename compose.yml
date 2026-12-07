@@ -138,7 +138,7 @@ services:
     restart: unless-stopped
 
   nginx:
-    image: docker.io/library/nginx:1.30.8-alpine@sha256:5a772e2c6ecca812a72d1b2a8dbc59ba6f37213983959aa84bcc0fcdfa42fcf6
+    image: docker.io/library/nginx:1.31.0-alpine@sha256:2f07d83bf561b506400dc183b1b2003803e39efbd22451f848adaba14d28c7c7
     container_name: nginx
     volumes:
       - ./site/:/usr/share/nginx/html/:ro
